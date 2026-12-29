@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small Business Loan Risk</title>
+<meta name="description" content="Which small business loans go bad? 1.6 million real SBA loans, a tested model, and a calculator you can try.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 28V18h6v10zM13 28V4h6v24zM22 28V12h6v16z' fill='%232563eb'/%3E%3C/svg%3E">
+<meta property="og:title" content="Which small business loans go bad?"><meta property="og:description" content="1.6 million real SBA loans, a tested model, and a calculator you can try."><meta property="og:image" content="https://wliu33.github.io/small-business-loan-risk/preview.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Which small business loans go bad?</h1>
+    <p class="intro">The Small Business Administration backs loans for businesses that have a hard time getting one from a bank. I went through <span id="rows"></span> of them to see who has trouble paying it back, and whether you could tell before making the loan.</p>
+  </header>
+
+  <section>
+    <h2 id="year-title"></h2>
+    <p class="sub">Share of loans charged off within 5 years of approval, by the year they were approved (fiscal years, which start in October). Pick a year to update the chart below.</p>
+    <div id="years" class="chart"></div>
+  </section>
+
+  <section>
+    <div class="row">
+      <h2 id="split-title"></h2>
+      <div class="seg" role="group" aria-label="Group by">
+        <button data-by="by_sector" aria-pressed="true">Industry</button><button data-by="by_size" aria-pressed="false">Loan size</button><button data-by="by_state" aria-pressed="false">State</button>
+      </div>
+    </div>
+    <p class="sub" id="split-sub"></p>
+    <div id="split" class="bars"></div>
+  </section>
+
+  <section>
+    <h2>The model can tell risky loans from safe ones</h2>
+    <p class="sub">I scored <span id="scored"></span> loans from 2016 to 2021 and sorted each year into ten equal groups. The model for each year only learned from older loans whose 5 years were already up.</p>
+    <ul class="legend"><li><i class="sq"></i>What actually happened</li><li><i class="dot"></i>What the model predicted</li></ul>
+    <div id="groups" class="chart"></div>
+  </section>
+
+  <section>
+    <h2>What raises the risk</h2>
+    <p class="sub">Each dot is how much the odds of a bad loan change, with everything else held the same. The line shows the 95% confidence range. This doesn't prove that any of these <em>cause</em> a loan to fail.</p>
+    <div id="odds" class="chart"></div>
+  </section>
+
+  <section>
+    <h2>So which loans need a second look?</h2>
+    <p class="sub">A loan is worth making if what it earns beats what you'd expect to lose. The data doesn't say what lenders earn, so set your own guess.</p>
+    <label class="slider" for="earn">A repaid loan earns <strong id="earn-out"></strong> of its amount over its whole life<input id="earn" type="range" min="2" max="10" step="0.5" value="4"></label>
+    <div id="decision" class="facts" aria-live="polite"></div>
+    <p class="note">Most flagged loans would've been paid back just fine, and they're usually tiny loans to small businesses. That's why I'd use this to decide which ones to look at more closely, not which ones to reject.</p>
+  </section>
+
+  <section>
+    <h2>Try a loan</h2>
+    <p class="sub">Change the details and see what the model thinks.</p>
+    <div class="try"><form id="form"></form><div class="result" aria-live="polite"><p id="risk"></p><p id="risk-text"></p></div></div>
+    <p class="note">I made this to learn. Please don't use it to make real lending decisions!</p>
+  </section>
+
+  <section>
+    <h2>The column that looked too good</h2>
+    <p>Adding the length of the loan made the model look amazing: its score (AUC, where 1 is perfect and 0.5 is guessing) jumped from <span id="auc"></span> to <span id="auc-leak"></span>. That seemed off, so I checked it.</p>
+    <p>Most loans run for a round number of years. Of those, only <span id="even"></span> went bad. For loans with an odd length, like 62 months, it was <span id="odd"></span>. It looks like the length gets updated later, once a loan is already in trouble: 85% of the loans that failed have an odd length, compared to 5% of loans that were approved but not paid out yet. The model was basically reading the answer, so I took it out.</p>
+  </section>
+
+  <details><summary>See the numbers as a table</summary><div id="table"></div></details>
+
+  <footer>Data: <a href="https://data.sba.gov/dataset/7a-504-foia">SBA 7(a) loans</a>, as of <span id="asof"></span>. A student project by <a href="https://wliu33.github.io">Wendy Liu</a>, not affiliated with the SBA. <a href="https://github.com/wliu33/small-business-loan-risk">See the code</a></footer>
+</main>
+<div id="tip" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
