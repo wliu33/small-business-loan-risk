@@ -133,11 +133,11 @@ function drawDecision() {
   const e = +$("#earn").value / 100, d = data.decisions.find((r) => Math.abs(r.earnings - e) < 1e-6);
   $("#earn-out").textContent = pct(e, e * 100 % 1 ? 1 : 0);
   const p = [
-    `The model flags ${pct(d.flagged_share, 0)} of loans, but they're only ${pct(d.flagged_dollar_share)} of the money.`,
-    `Those include ${pct(d.bad_caught, 0)} of the loans that defaulted.`,
+    `The model flags ${pct(d.flagged_share, 0)} of loans, but these are only ${pct(d.flagged_dollar_share)} of the money lent.`,
+    `They include ${pct(d.bad_caught, 0)} of the loans that defaulted.`,
     d.gain > 0
-      ? `Turning them all down would've left lenders and the SBA about ${money(d.gain)} better off over 6 years of loans.`
-      : "At this point it isn't worth turning any down, because good loans earn enough to cover the bad ones.",
+      ? `Rejecting all of them would have left lenders and the SBA about ${money(d.gain)} better off over 6 years of loans.`
+      : "At this rate, rejecting loans isn't worth it, because the earnings from repaid loans cover the losses from defaults.",
   ];
   $("#decision").replaceChildren(...p.map((t) => Object.assign(document.createElement("p"), { textContent: t })));
 }
