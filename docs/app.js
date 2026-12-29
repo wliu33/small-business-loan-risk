@@ -184,9 +184,8 @@ function fillText() {
   $("#rows").textContent = `${(data.rows / 1e6).toFixed(2)} million`;
   $("#scored").textContent = num(data.scored);
   $("#year-title").textContent = `More than 1 in 4 loans from ${worst.fiscal_year} defaulted`;
-  const range = (k) => { const v = data.backtest.map((r) => r[k]); return [Math.min(...v), Math.max(...v)].map((n) => n.toFixed(2)).join("–"); };
+  const range = (k) => { const v = data.backtest.map((r) => r[k]); return [Math.min(...v), Math.max(...v)].map((n) => n.toFixed(2)).join(" to "); };
   $("#auc").textContent = range("auc"); $("#auc-leak").textContent = range("auc_with_leaky_term");
-  $("#even").textContent = pct(data.term.find((t) => !t.odd).bad_rate); $("#odd").textContent = pct(data.term.find((t) => t.odd).bad_rate, 0);
   $("#asof").textContent = new Date(`${data.as_of}T12:00`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
   const t = document.createElement("table");
   t.innerHTML = `<thead><tr><th scope="col">Year approved</th><th scope="col">Loans</th><th scope="col">Amount lent</th><th scope="col">Defaulted</th><th scope="col">Share</th><th scope="col">Money lost</th></tr></thead><tbody>${data.by_year.map((r) => `<tr><td>${r.fiscal_year}</td><td>${num(r.loans)}</td><td>${money(r.dollars)}</td><td>${num(r.bad_loans)}</td><td>${pct(r.bad_loans / r.loans)}</td><td>${money(r.bad_dollars)}</td></tr>`).join("")}</tbody>`;

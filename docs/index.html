@@ -61,10 +61,10 @@
     <p class="note">I made this to learn. Please don't use it to make real lending decisions!</p>
   </section>
 
-  <section>
-    <h2>The column that looked too good</h2>
-    <p>Adding the length of the loan made the model look amazing: its score (AUC, where 1 is perfect and 0.5 is guessing) jumped from <span id="auc"></span> to <span id="auc-leak"></span>. That seemed off, so I checked it.</p>
-    <p>Most loans run for a round number of years. Of those, only <span id="even"></span> defaulted. For loans with an odd length, like 62 months, it was <span id="odd"></span>. It looks like the length gets updated later, once a loan is already in trouble: 85% of the loans that failed have an odd length, compared to 5% of loans that were approved but not paid out yet. The model was basically reading the answer, so I took it out.</p>
+  <section class="aside">
+    <h2>Note: why loan length isn't in the model</h2>
+    <p>I left out loan length because of data leakage, which is when a model learns from information that wouldn't be available at the time of the prediction. The AUC (1 is perfect, 0.5 is random guessing) is <span id="auc"></span> without loan length and <span id="auc-leak"></span> with it.</p>
+    <p>85% of defaulted loans have a length that isn't a whole number of years, such as 62 months. For loans that were approved but not paid out yet, it's only 5%. This suggests that the length is updated after a borrower has trouble paying, so a lender wouldn't have that information when deciding on a loan.</p>
   </section>
 
   <details><summary>See the numbers as a table</summary><div id="table"></div></details>

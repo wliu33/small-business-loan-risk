@@ -12,6 +12,7 @@ a { color: var(--blue); }
 .sub, .note { color: var(--soft); font-size: 16px; }
 .note { margin-top: 18px; }
 section { margin-top: 68px; }
+.aside { padding-top: 22px; border-top: 1px solid var(--line); } .aside h2 { font-size: 19px; } .aside p { color: var(--soft); font-size: 16px; }
 .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 svg text { font: 14px "Atkinson Hyperlegible Next", system-ui, sans-serif; fill: var(--soft); }
