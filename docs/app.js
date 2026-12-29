@@ -92,7 +92,7 @@ function drawGroups() {
       el("circle", { cx: x + step / 2, cy: y(r.predicted), r: 6, fill: "#d9480f", stroke: "#fff", "stroke-width": 2 }),
       el("text", { x: x + step / 2, y: H - B + 19, "text-anchor": "middle" }, r.group),
     );
-    hint(g, `Group ${r.group}: ${pct(r.actual)} defaulted, the model said ${pct(r.predicted)}`);
+    hint(g, `Group ${r.group}: ${pct(r.actual)} defaulted, the model predicted ${pct(r.predicted)}`);
     svg.append(g);
   });
   svg.append(el("text", { x: L, y: H - 4 }, "Safest"), el("text", { x: W, y: H - 4, "text-anchor": "end" }, "Riskiest"));
