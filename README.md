@@ -18,16 +18,16 @@ Here, a loan "defaulted" if the lender gave up on collecting the rest of it (the
 
 That 4% is my guess, since the data doesn't say what lenders earn. The slider on the dashboard lets you change it.
 
-## The column I had to throw out
+## Why loan length isn't in the model
 
-If you give the model the length of the loan, it looks incredible (an AUC of 0.90 to 0.93). That seemed too good to be true, so I looked closer.
+I left out loan length because of data leakage, which is when a model learns from information that wouldn't be available at the time of the prediction. With it, the AUC is 0.90 to 0.93. Without it, the AUC is 0.68 to 0.76.
 
 | Length of loan | Loans (2010 to 2021) | Defaulted |
 |---|---|---|
 | Whole years, like 84 months | 452,306 | 0.4% |
 | Anything else, like 62 months | 108,276 | 17.4% |
 
-85% of the loans that failed have an odd length, but only 5% of the ones that were approved and haven't been paid out yet. So it looks like the length gets updated after a loan is already in trouble, and nobody would've known it on day one. Without it, the AUC is 0.68 to 0.76, which is a lot less exciting but real.
+85% of defaulted loans have a length that isn't a whole number of years. For loans that were approved but not paid out yet, it's only 5%. This suggests that the length is updated after a borrower has trouble paying, so a lender wouldn't have that information when deciding on a loan.
 
 I left out the bank's name for a similar reason (the data lists the bank that has the loan *now*). I also only trained on loans from 2010 on, because before that the collateral column has the same kind of problem and the interest rate is mostly missing.
 
