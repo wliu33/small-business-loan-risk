@@ -1,18 +1,20 @@
 # Small Business Loan Risk
 
-When a small business can't get a regular bank loan, the Small Business Administration (SBA) can step in and cover part of it if things go wrong. I wanted to know which of those loans end up going bad, and if you could tell before making the loan.
+When a small business can't get a regular bank loan, the Small Business Administration (SBA) can step in and cover part of it if things go wrong. I wanted to know which of those loans end up defaulting, and if you could tell before making the loan.
+
+Here, a loan "defaulted" if the lender gave up on collecting the rest of it (the SBA calls this a charge off) within 5 years of approving it.
 
 **[Try the dashboard here!](https://wliu33.github.io/small-business-loan-risk/)** You can pick a year, move the slider, and make up your own loan to see what the model thinks.
 
-![Share of loans that went bad by year](docs/preview.png)
+![Share of loans that defaulted by year](docs/preview.png)
 
 ## What I found
 
-- **Timing matters a lot.** 27.6% of loans approved in 2007 went bad within 5 years. For 2013, it was 3.1%.
-- **Smaller loans are riskier.** Loans under $25k have about 1.5 times the odds of going bad compared to loans between $150k and $350k. Loans over $1M have about a quarter of the odds.
+- **Timing matters a lot.** 27.6% of loans approved in 2007 defaulted within 5 years. For 2013, it was 3.1%.
+- **Smaller loans are riskier.** Loans under $25k have about 1.5 times the odds of defaulting compared to loans between $150k and $350k. Loans over $1M have about a quarter of the odds.
 - **Industry matters too.** Trucking has about 1.7 times the odds of professional services, and health care has about 0.7 times.
-- **The model can sort them.** On loans it had never seen, 0.6% of the safest tenth went bad, compared to 9.0% of the riskiest tenth.
-- **A few loans need a second look.** If a repaid loan earns the lender 4% over its life, the model flags 20% of loans. They're only 2.9% of the money, but they include 41% of the loans that went bad.
+- **The model can tell risky loans from safe ones.** I had it rank loans it had never seen. 9.0% of the riskiest tenth defaulted, compared to 0.6% of the safest tenth.
+- **A few loans need a second look.** If a repaid loan earns the lender 4% over its life, the model flags 20% of loans. They're only 2.9% of the money, but they include 41% of the loans that defaulted.
 
 That 4% is my guess, since the data doesn't say what lenders earn. The slider on the dashboard lets you change it.
 
@@ -20,7 +22,7 @@ That 4% is my guess, since the data doesn't say what lenders earn. The slider on
 
 If you give the model the length of the loan, it looks incredible (an AUC of 0.90 to 0.93). That seemed too good to be true, so I looked closer.
 
-| Length of loan | Loans (2010 to 2021) | Went bad |
+| Length of loan | Loans (2010 to 2021) | Defaulted |
 |---|---|---|
 | Whole years, like 84 months | 452,306 | 0.4% |
 | Anything else, like 62 months | 108,276 | 17.4% |
@@ -31,7 +33,7 @@ I left out the bank's name for a similar reason (the data lists the bank that ha
 
 ## How I tested it
 
-It takes 5 years to find out if a loan went bad. So to score loans from 2021, the model only gets to learn from loans up to 2015, since that's all you would've known. I did that for every year from 2016 to 2021:
+It takes 5 years to find out if a loan defaulted. So to score loans from 2021, the model only gets to learn from loans up to 2015, since that's all you would've known. I did that for every year from 2016 to 2021:
 
 | Year | Loans tested | AUC | Predicted | Actual |
 |---|---|---|---|---|
@@ -78,8 +80,8 @@ The tests use a small made-up dataset, so you don't need the download for those.
 
 - This only has loans that were approved. It can't say anything about the ones that got turned down.
 - These are patterns, not causes. A franchise having higher odds doesn't mean being a franchise is what made it fail.
-- Loans from 2020 and 2021 had extra help during COVID, which probably kept some of them from going bad.
-- "Went bad" means charged off within 5 years. Some loans fail later than that.
+- Loans from 2020 and 2021 had extra help during COVID, which probably kept some of them from defaulting.
+- I only count defaults in the first 5 years. Some loans fail later than that.
 - Most of the loans it flags would've been paid back, and they're mostly tiny loans. It should be a reason to look closer, not to say no.
 - Years are SBA fiscal years, so 2007 means October 2006 to September 2007.
 
