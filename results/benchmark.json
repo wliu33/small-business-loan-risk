@@ -1,0 +1,36 @@
+{
+  "machine": "Linux x86_64, Python 3.13.18, median of 5 runs",
+  "full_build": {
+    "before": {
+      "seconds": 14.76,
+      "fastest": 14.44,
+      "slowest": 14.84,
+      "peak_mb": 2982
+    },
+    "after": {
+      "seconds": 3.67,
+      "fastest": 3.6,
+      "slowest": 3.82,
+      "peak_mb": 1347
+    }
+  },
+  "rerun": {
+    "before": {
+      "seconds": 14.75,
+      "fastest": 14.58,
+      "slowest": 14.95,
+      "peak_mb": 2982
+    },
+    "after": {
+      "seconds": 0.42,
+      "fastest": 0.42,
+      "slowest": 0.53,
+      "peak_mb": 175
+    }
+  },
+  "same_answers": true,
+  "storage_mb": {
+    "before": 762,
+    "after": 17.4
+  }
+}
