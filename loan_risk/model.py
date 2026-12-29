@@ -81,7 +81,7 @@ def risk_groups(scored: pd.DataFrame, groups: int = 10) -> pd.DataFrame:
 
 
 def odds_ratios(raw: pd.DataFrame, x: pd.DataFrame) -> pd.DataFrame:
-    """How much each thing changes the odds of a bad loan, holding the others fixed.
+    """How much each thing changes the odds of a default, holding the others fixed.
 
     Includes approval year, so good and bad economies don't get mixed up with the rest.
     """
