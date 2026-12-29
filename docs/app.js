@@ -31,13 +31,13 @@ let data, year = 2007, by = "by_sector";
 function drawYears() {
   const rows = data.by_year, W = small.matches ? 420 : 860, H = 300, L = 40, B = 34, T = 26, top = 0.3;
   const step = (W - L) / rows.length, y = (v) => H - B - (v / top) * (H - B - T);
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": "Bad loans by approval year" });
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": "Loan defaults by approval year" });
   for (const v of [0, 0.1, 0.2, 0.3]) {
     svg.append(el("line", { x1: L, x2: W, y1: y(v), y2: y(v), stroke: "#dfe4ee" }), el("text", { x: L - 8, y: y(v) + 5, "text-anchor": "end" }, pct(v, 0)));
   }
   rows.forEach((r, i) => {
     const rate = r.bad_loans / r.loans, x = L + i * step, on = r.fiscal_year === year, w = Math.min(28, step - 4);
-    const g = el("g", { class: "hit", tabindex: 0, role: "button", "aria-pressed": on, "aria-label": `${r.fiscal_year}: ${pct(rate)} went bad` });
+    const g = el("g", { class: "hit", tabindex: 0, role: "button", "aria-pressed": on, "aria-label": `${r.fiscal_year}: ${pct(rate)} defaulted` });
     g.append(
       el("rect", { x, y: T - 20, width: step, height: H - T + 20, fill: "transparent" }),
       el("path", { class: "focus", d: `M${x + (step - w) / 2} ${H - B}V${y(rate) + 4}q0 -4 4 -4h${w - 8}q4 0 4 4V${H - B}z`, fill: on ? "#2563eb" : "#a9c3f7" }),
@@ -49,7 +49,7 @@ function drawYears() {
     g.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); $("#years [aria-pressed=true]").focus(); }
     });
-    hint(g, `${r.fiscal_year}: ${num(r.bad_loans)} of ${num(r.loans)} loans went bad (${pct(rate)})`);
+    hint(g, `${r.fiscal_year}: ${num(r.bad_loans)} of ${num(r.loans)} loans defaulted (${pct(rate)})`);
     svg.append(g);
   });
   $("#years").replaceChildren(svg);
@@ -66,7 +66,7 @@ function drawSplit() {
   if (by === "by_state") rows = rows.slice(0, 12);
   const names = { by_sector: "by industry", by_size: "by loan size", by_state: "by state" };
   $("#split-title").textContent = `Loans from ${year}, ${names[by]}`;
-  $("#split-sub").textContent = `Share that went bad within 5 years. ${by === "by_state" ? `Top 12 of the ${all} states with` : "Only groups with"} at least 200 loans that year.`;
+  $("#split-sub").textContent = `Share that defaulted within 5 years. ${by === "by_state" ? `Top 12 of the ${all} states with` : "Only groups with"} at least 200 loans that year.`;
   const max = Math.max(...rows.map((r) => r.rate));
   $("#split").replaceChildren(...rows.map((r) => {
     const div = document.createElement("div"), label = document.createElement("span"), track = document.createElement("div"), bar = document.createElement("i"), value = document.createElement("span");
@@ -82,7 +82,7 @@ function drawSplit() {
 function drawGroups() {
   const rows = data.groups, W = small.matches ? 420 : 860, H = 300, L = 40, B = 46, T = 20, top = 0.1;
   const step = (W - L) / 10, y = (v) => H - B - (v / top) * (H - B - T), w = Math.min(44, step - 6);
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": "Predicted and actual share of bad loans in ten risk groups" });
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": "Predicted and actual share of loans that defaulted in ten risk groups" });
   for (const v of [0, 0.05, 0.1]) svg.append(el("line", { x1: L, x2: W, y1: y(v), y2: y(v), stroke: "#dfe4ee" }), el("text", { x: L - 8, y: y(v) + 5, "text-anchor": "end" }, pct(v, 0)));
   rows.forEach((r, i) => {
     const x = L + i * step, g = el("g", { class: "hit", tabindex: 0, role: "img", "aria-label": `Group ${r.group}: predicted ${pct(r.predicted)}, actual ${pct(r.actual)}` });
@@ -92,7 +92,7 @@ function drawGroups() {
       el("circle", { cx: x + step / 2, cy: y(r.predicted), r: 6, fill: "#d9480f", stroke: "#fff", "stroke-width": 2 }),
       el("text", { x: x + step / 2, y: H - B + 19, "text-anchor": "middle" }, r.group),
     );
-    hint(g, `Group ${r.group}: ${pct(r.actual)} went bad, the model said ${pct(r.predicted)}`);
+    hint(g, `Group ${r.group}: ${pct(r.actual)} defaulted, the model said ${pct(r.predicted)}`);
     svg.append(g);
   });
   svg.append(el("text", { x: L, y: H - 4 }, "Safest"), el("text", { x: W, y: H - 4, "text-anchor": "end" }, "Riskiest"));
@@ -134,7 +134,7 @@ function drawDecision() {
   $("#earn-out").textContent = pct(e, e * 100 % 1 ? 1 : 0);
   const p = [
     `The model flags ${pct(d.flagged_share, 0)} of loans, but they're only ${pct(d.flagged_dollar_share)} of the money.`,
-    `Those include ${pct(d.bad_caught, 0)} of the loans that went bad.`,
+    `Those include ${pct(d.bad_caught, 0)} of the loans that defaulted.`,
     d.gain > 0
       ? `Turning them all down would've left lenders and the SBA about ${money(d.gain)} better off over 6 years of loans.`
       : "At this point it isn't worth turning any down, because good loans earn enough to cover the bad ones.",
@@ -176,20 +176,20 @@ function score() {
   const p = 1 / (1 + Math.exp(-z)), average = data.groups.reduce((s, g) => s + g.bad_loans, 0) / data.scored;
   $("#risk").textContent = pct(p);
   const times = p / average;
-  $("#risk-text").textContent = `chance of going bad within 5 years. ${times > 1.15 ? `That's about ${times.toFixed(1)} times the average.` : times < 0.87 ? `That's lower than the ${pct(average)} average.` : `That's about average.`}`;
+  $("#risk-text").textContent = `chance of defaulting within 5 years. ${times > 1.15 ? `That's about ${times.toFixed(1)} times the average.` : times < 0.87 ? `That's lower than the ${pct(average)} average.` : `That's about average.`}`;
 }
 
 function fillText() {
   const worst = data.by_year.reduce((a, b) => (b.bad_loans / b.loans > a.bad_loans / a.loans ? b : a));
   $("#rows").textContent = `${(data.rows / 1e6).toFixed(2)} million`;
   $("#scored").textContent = num(data.scored);
-  $("#year-title").textContent = `More than 1 in 4 loans from ${worst.fiscal_year} went bad`;
+  $("#year-title").textContent = `More than 1 in 4 loans from ${worst.fiscal_year} defaulted`;
   const range = (k) => { const v = data.backtest.map((r) => r[k]); return [Math.min(...v), Math.max(...v)].map((n) => n.toFixed(2)).join("–"); };
   $("#auc").textContent = range("auc"); $("#auc-leak").textContent = range("auc_with_leaky_term");
   $("#even").textContent = pct(data.term.find((t) => !t.odd).bad_rate); $("#odd").textContent = pct(data.term.find((t) => t.odd).bad_rate, 0);
   $("#asof").textContent = new Date(`${data.as_of}T12:00`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
   const t = document.createElement("table");
-  t.innerHTML = `<thead><tr><th scope="col">Year approved</th><th scope="col">Loans</th><th scope="col">Amount lent</th><th scope="col">Went bad</th><th scope="col">Share</th><th scope="col">Money lost</th></tr></thead><tbody>${data.by_year.map((r) => `<tr><td>${r.fiscal_year}</td><td>${num(r.loans)}</td><td>${money(r.dollars)}</td><td>${num(r.bad_loans)}</td><td>${pct(r.bad_loans / r.loans)}</td><td>${money(r.bad_dollars)}</td></tr>`).join("")}</tbody>`;
+  t.innerHTML = `<thead><tr><th scope="col">Year approved</th><th scope="col">Loans</th><th scope="col">Amount lent</th><th scope="col">Defaulted</th><th scope="col">Share</th><th scope="col">Money lost</th></tr></thead><tbody>${data.by_year.map((r) => `<tr><td>${r.fiscal_year}</td><td>${num(r.loans)}</td><td>${money(r.dollars)}</td><td>${num(r.bad_loans)}</td><td>${pct(r.bad_loans / r.loans)}</td><td>${money(r.bad_dollars)}</td></tr>`).join("")}</tbody>`;
   $("#table").append(t);
 }
 
